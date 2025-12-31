@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Светофор с Promise</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #cce7e8;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .traffic-light {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100px;
+            background: black;
+            border-radius: 20px;
+            padding: 10px;
+        }
+
+        .light {
+            width: 60px;
+            height: 60px;
+            margin: 10px;
+            border-radius: 50%;
+            background: gray;
+            transition: background 0.5s;
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 10px 20px;
+            background: black;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: gray;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="traffic-light">
+        <div class="light" id="red"></div>
+        <div class="light" id="yellow"></div>
+        <div class="light" id="green"></div>
+    </div>
+
+    <button id="startBtn">Старт</button>
+    <button id="stopBtn">Стоп</button>
+
+    <script>
+        const redLight = document.getElementById('red');
+        const yellowLight = document.getElementById('yellow');
+        const greenLight = document.getElementById('green');
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+
+        let stopTraffic = false; 
+        function delay(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        function setLight(color) {
+            redLight.style.background = color === 'red' ? 'red' : 'gray';
+            yellowLight.style.background = color === 'yellow' ? 'yellow' : 'gray';
+            greenLight.style.background = color === 'green' ? 'green' : 'gray';
+        }
+
+        function trafficLight() {
+            stopTraffic = false;
+            function cycle() {
+                if (stopTraffic) return; 
+
+                setLight('red');
+                console.log("Красный свет (3 сек)");
+                delay(3000)
+                    .then(() => {
+                        if (stopTraffic) return;
+                        setLight('yellow');
+                        console.log("Желтый свет (1 сек)");
+                        return delay(1000);
+                    })
+                    .then(() => {
+                        if (stopTraffic) return;
+                        setLight('green');
+                        console.log("Зеленый свет (2 сек)");
+                        return delay(3000);
+                    })
+                    .then(() => {
+                        if (stopTraffic) return;
+                        setLight('yellow');
+                        console.log("Желтый свет (1 сек)");
+                        return delay(1000);
+                    })
+                    .then(() => {
+                        if (!stopTraffic) cycle(); 
+                    })
+                    .catch(err => console.error("Ошибка светофора:", err));
+            }
+            cycle(); 
+        }
+
+        startBtn.addEventListener('click', () => {
+            stopTraffic = false;
+            trafficLight();
+        });
+
+        stopBtn.addEventListener('click', () => {
+            stopTraffic = true;
+            setLight(null); 
+            console.log(" Светофор остановлен");
+        });
+    </script>
+</body>
+
+</html>
